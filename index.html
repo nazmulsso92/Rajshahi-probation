@@ -37,24 +37,47 @@
         }
 
         @media print {
-            body * {
-                visibility: hidden;
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
             }
-            #printable-report, #printable-report *, #printable-monthly-report, #printable-monthly-report *, #printable-register-report, #printable-register-report *, #printable-sok-ka, #printable-sok-ka * {
-                visibility: visible;
+            html, body, #app-container, #app-container > div, main {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                position: static !important;
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
             }
-            #printable-report, #printable-monthly-report, #printable-register-report, #printable-sok-ka {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                margin: 0;
-                padding: 10px;
-                background: white;
-                color: black;
-            }
-            .no-print {
+            aside, header, main > section, .no-print {
                 display: none !important;
+            }
+            .printable-section {
+                display: none !important;
+            }
+            .printable-section.print-active {
+                display: block !important;
+                visibility: visible !important;
+                position: static !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .printable-section.print-active * {
+                visibility: visible !important;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
             }
         }
     </style>
@@ -99,6 +122,42 @@
                 <a href="#reports" id="nav-reports" onclick="switchTab('reports')" class="nav-link flex items-center px-4 py-2.5 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200">
                     <i class="fa-solid fa-file-arrow-down w-6 text-brand-100"></i> মাসিক রিপোর্ট ও এক্সপোর্ট
                 </a>
+
+                <!-- সামাজিক অনুসন্ধান প্রতিবেদন মেনু ও সাবমেনু -->
+                <div class="pt-1">
+                    <button type="button" onclick="toggleSubmenu('sir-entry-submenu', 'sir-entry-chevron')" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-left cursor-pointer">
+                        <span class="flex items-center">
+                            <i class="fa-solid fa-file-signature w-6 text-brand-100"></i> সামাজিক অনুসন্ধান প্রতিবেদন
+                        </span>
+                        <i id="sir-entry-chevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="sir-entry-submenu" class="hidden pl-6 pr-2 py-1 space-y-1">
+                        <a href="#sir-probationer" id="nav-sir-probationer" onclick="switchTab('sir-probationer')" class="nav-link flex items-center px-3 py-2 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-xs">
+                            <i class="fa-solid fa-user-check w-5 text-brand-200"></i> প্রবেশনার
+                        </a>
+                        <a href="#sir-child" id="nav-sir-child" onclick="switchTab('sir-child')" class="nav-link flex items-center px-3 py-2 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-xs">
+                            <i class="fa-solid fa-child-reaching w-5 text-brand-200"></i> শিশু
+                        </a>
+                    </div>
+                </div>
+
+                <!-- সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার মেনু ও সাবমেনু -->
+                <div class="pt-1">
+                    <button type="button" onclick="toggleSubmenu('sir-register-submenu', 'sir-register-chevron')" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-left cursor-pointer">
+                        <span class="flex items-center">
+                            <i class="fa-solid fa-book-bookmark w-6 text-brand-100"></i> সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার
+                        </span>
+                        <i id="sir-register-chevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="sir-register-submenu" class="hidden pl-6 pr-2 py-1 space-y-1">
+                        <a href="#sir-reg-probationer" id="nav-sir-reg-probationer" onclick="switchTab('sir-reg-probationer')" class="nav-link flex items-center px-3 py-2 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-xs">
+                            <i class="fa-solid fa-table-list w-5 text-brand-200"></i> প্রবেশনার রেজিস্ট্রার
+                        </a>
+                        <a href="#sir-reg-child" id="nav-sir-reg-child" onclick="switchTab('sir-reg-child')" class="nav-link flex items-center px-3 py-2 rounded-xl hover:bg-brand-800 text-brand-100 font-medium transition duration-200 text-xs">
+                            <i class="fa-solid fa-table-list w-5 text-brand-200"></i> শিশু রেজিস্ট্রার
+                        </a>
+                    </div>
+                </div>
             </nav>
 
             <div class="p-4 border-t border-brand-800 bg-brand-950/40 text-xs text-center">
@@ -719,8 +778,407 @@
                     </div>
                 </section>
 
+                <!-- 8. সামাজিক অনুসন্ধান প্রতিবেদন - প্রবেশনার এন্ট্রি ফর্ম -->
+                <section id="view-sir-probationer" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-file-signature text-brand-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন (প্রবেশনার) - তথ্য এন্ট্রি ফর্ম</h3>
+                                <p class="text-xs text-gray-500 mt-1">প্রবেশনারের সামাজিক অনুসন্ধান প্রতিবেদনের বিস্তারিত তথ্য পূরণ ও সংরক্ষণ করুন।</p>
+                            </div>
+                        </div>
+
+                        <form id="sir-probationer-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">আদালতের আদেশ প্রাপ্তির তারিখ <span class="text-red-500">*</span></label>
+                                <input type="date" id="sir_p_order_date" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">স্মারক নং ও তারিখ <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_p_memo_no" placeholder="স্মারক নং ও তারিখ" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">আদালতের নাম <span class="text-red-500">*</span></label>
+                                <select id="sir_p_court_name" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="">-- আদালত নির্বাচন করুন --</option>
+                                    <option value="সিনিয়র জেলা ও দায়রা জজ, রাজশাহী">সিনিয়র জেলা ও দায়রা জজ, রাজশাহী</option>
+                                    <option value="অতিরিক্ত জেলা জজ, ২য় আদালত, রাজশাহী">অতিরিক্ত জেলা জজ, ২য় আদালত, রাজশাহী</option>
+                                    <option value="অতিরিক্ত জেলা জজ, ৩য় আদালত, রাজশাহী">অতিরিক্ত জেলা জজ, ৩য় আদালত, রাজশাহী</option>
+                                    <option value="অতিরিক্ত জেলা জজ, ৪র্থ আদালত, রাজশাহী">অতিরিক্ত জেলা জজ, ৪র্থ আদালত, রাজশাহী</option>
+                                    <option value="অতিরিক্ত জেলা জজ, ৫ম আদালত, রাজশাহী">অতিরিক্ত জেলা জজ, ৫ম আদালত, রাজশাহী</option>
+                                    <option value="যুগ্ম জেলা জজ, ১ম আদালত, রাজশাহী">যুগ্ম জেলা জজ, ১ম আদালত, রাজশাহী</option>
+                                    <option value="যুগ্ম জেলা জজ, ২য় আদালত, রাজশাহী">যুগ্ম জেলা জজ, ২য় আদালত, রাজশাহী</option>
+                                    <option value="যুগ্ম জেলা জজ, অতিরিক্ত আদালত, রাজশাহী">যুগ্ম জেলা জজ, অতিরিক্ত আদালত, রাজশাহী</option>
+                                    <option value="চীফ জুডিসিয়াল ম্যাজিস্ট্রেট আদালত, রাজশাহী">চীফ জুডিসিয়াল ম্যাজিস্ট্রেট আদালত, রাজশাহী</option>
+                                    <option value="অতিরিক্ত চীফ জুডিসিয়াল ম্যাজিস্ট্রেট আদালত, রাজশাহী">অতিরিক্ত চীফ জুডিসিয়াল ম্যাজিস্ট্রেট আদালত, রাজশাহী</option>
+                                    <option value="সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ১ম আদালত, রাজশাহী">সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ১ম আদালত, রাজশাহী</option>
+                                    <option value="সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ২য় আদালত, রাজশাহী">সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ২য় আদালত, রাজশাহী</option>
+                                    <option value="সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ৩য় আদালত, রাজশাহী">সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ৩য় আদালত, রাজশাহী</option>
+                                    <option value="সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ৪র্থ আদালত, রাজশাহী">সিনিয়র জুডিসিয়াল ম্যাজিস্ট্রেট, ৪র্থ আদালত, রাজশাহী</option>
+                                    <option value="জুডিসিয়াল ম্যাজিস্ট্রেট, ১ম আদালত, রাজশাহী">জুডিসিয়াল ম্যাজিস্ট্রেট, ১ম আদালত, রাজশাহী</option>
+                                    <option value="জুডিসিয়াল ম্যাজিস্ট্রেট, ২য় আদালত, রাজশাহী">জুডিসিয়াল ম্যাজিস্ট্রেট, ২য় আদালত, রাজশাহী</option>
+                                    <option value="জুডিসিয়াল ম্যাজিস্ট্রেট, ৩য় আদালত, রাজশাহী">জুডিসিয়াল ম্যাজিস্ট্রেট, ৩য় আদালত, রাজশাহী</option>
+                                    <option value="জুডিসিয়াল ম্যাজিস্ট্রেট, ৪র্থ আদালত, রাজশাহী">জুডিসিয়াল ম্যাজিস্ট্রেট, ৪র্থ আদালত, রাজশাহী</option>
+                                    <option value="নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-১, রাজশাহী">নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-১, রাজশাহী</option>
+                                    <option value="নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-২, রাজশাহী">নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-২, রাজশাহী</option>
+                                    <option value="অন্যান্য আদালত">অন্যান্য আদালত</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">মামলা নম্বর ও ধারা <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_p_case_no" placeholder="মামলা নম্বর ও ধারা" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">অভিযুক্ত ব্যক্তি / প্রবেশনারের নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_p_name" placeholder="প্রবেশনারের পূর্ণ নাম" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">পিতার নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_p_father" placeholder="পিতার নাম" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">মাতার নাম</label>
+                                <input type="text" id="sir_p_mother" placeholder="মাতার নাম" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">বয়স ও লিঙ্গ <span class="text-red-500">*</span></label>
+                                <div class="flex gap-2">
+                                    <input type="number" id="sir_p_age" placeholder="বয়স" required class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none">
+                                    <select id="sir_p_gender" required class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                        <option value="পুরুষ">পুরুষ</option>
+                                        <option value="নারী">নারী</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">শিক্ষাগত যোগ্যতা ও পেশা</label>
+                                <input type="text" id="sir_p_edu_occ" placeholder="যেমন: এসএসসি, ব্যবসা/কৃষি" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">মোবাইল নম্বর ও NID <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_p_mobile_nid" placeholder="মোবাইল নম্বর / NID" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">উপজেলা / থানা <span class="text-red-500">*</span></label>
+                                <select id="sir_p_upazila" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="">-- উপজেলা / থানা নির্বাচন করুন --</option>
+                                    <option value="পবা">পবা</option>
+                                    <option value="গোদাগাড়ী">গোদাগাড়ী</option>
+                                    <option value="তানোর">তানোর</option>
+                                    <option value="মোহনপুর">মোহনপুর</option>
+                                    <option value="বাগমারা">বাগমারা</option>
+                                    <option value="দুর্গাপুর">দুর্গাপুর</option>
+                                    <option value="পুঠিয়া">পুঠিয়া</option>
+                                    <option value="চারঘাট">চারঘাট</option>
+                                    <option value="বাঘা">বাঘা</option>
+                                    <option value="বোয়ালিয়া">বোয়ালিয়া</option>
+                                    <option value="রাজপাড়া">রাজপাড়া</option>
+                                    <option value="কাশিয়াডাঙ্গা">কাশিয়াডাঙ্গা</option>
+                                    <option value="চন্দ্রিমা">চন্দ্রিমা</option>
+                                    <option value="মতিহার">মতিহার</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">বিস্তারিত ঠিকানা (গ্রাম, ডাকঘর, ইউনিয়ন)</label>
+                                <input type="text" id="sir_p_address" placeholder="গ্রাম, ডাকঘর, ইউনিয়ন" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">পারিবারিক ও আর্থ-সামাজিক অবস্থা</label>
+                                <textarea id="sir_p_family_socio" rows="2" placeholder="পরিবারের সদস্য সংখ্যা, আয়-রোজগার, পারিবারিক পরিবেশ ও সামাজিক অবস্থান..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">অপরাধের পূর্ব ইতিহাস ও চারিত্রিক বিবরণ</label>
+                                <textarea id="sir_p_criminal_history" rows="2" placeholder="পূর্বে কোনো মামলা বা অপরাধের রেকর্ড আছে কি না এবং স্থানীয় এলাকাবাসীর মতামত..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">সরেজমিন তদন্তের তারিখ</label>
+                                <input type="date" id="sir_p_investigation_date" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">প্রতিবেদন দাখিলের তারিখ ও অবস্থা</label>
+                                <div class="flex gap-2">
+                                    <input type="date" id="sir_p_submit_date" class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none">
+                                    <select id="sir_p_status" class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                        <option value="দাখিল হয়েছে">দাখিল হয়েছে</option>
+                                        <option value="তদন্তাধীন">তদন্তাধীন</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">প্রবেশন অফিসারের সুপারিশ ও মন্তব্য</label>
+                                <textarea id="sir_p_recommendation" rows="2" placeholder="প্রবেশন মঞ্জুরের যৌক্তিকতা ও সুপারিশ..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+
+                            <div class="md:col-span-2 flex flex-wrap justify-end gap-3 pt-4 border-t">
+                                <button type="reset" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium px-5 py-2.5 rounded-xl transition text-sm cursor-pointer">রিসেট</button>
+                                <button type="button" onclick="previewProbationerSIRFromForm()" class="bg-slate-700 hover:bg-slate-800 text-white font-medium px-5 py-2.5 rounded-xl shadow transition text-sm flex items-center cursor-pointer">
+                                    <i class="fa-solid fa-file-pdf mr-2"></i> প্রতিবেদন প্রিভিউ / ডাউনলোড
+                                </button>
+                                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 py-2.5 rounded-xl shadow transition text-sm flex items-center cursor-pointer">
+                                    <i class="fa-solid fa-floppy-disk mr-2"></i> প্রতিবেদন সংরক্ষণ করুন
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 9. সামাজিক অনুসন্ধান প্রতিবেদন - শিশু এন্ট্রি / এডিট ফর্ম -->
+                <section id="view-sir-child" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 max-w-4xl mx-auto">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4">
+                            <div>
+                                <h3 id="sir-child-form-title" class="text-lg font-bold text-gray-800"><i class="fa-solid fa-child-reaching text-brand-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন (শিশু) - তথ্য এন্ট্রি ফর্ম</h3>
+                                <p class="text-xs text-gray-500 mt-1">আদেশ প্রাপ্তির পর প্রাথমিক তথ্য সংরক্ষণ করুন। তদন্ত সম্পন্ন হওয়ার পর রেজিস্ট্রার থেকে 'এডিট' করে বিস্তারিত তথ্য পূরণ ও আদালতে জমা দেওয়ার প্রতিবেদন ডাউনলোড করা যাবে।</p>
+                            </div>
+                            <button type="button" onclick="resetSirChildForm()" id="sir-c-cancel-edit-btn" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs px-3 py-1.5 rounded-lg font-semibold cursor-pointer">এডিট বাতিল</button>
+                        </div>
+
+                        <form id="sir-child-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <input type="hidden" id="sir_c_edit_id" value="">
+
+                            <div class="md:col-span-2 bg-brand-50/70 px-4 py-2 rounded-xl border border-brand-200">
+                                <h4 class="text-xs font-bold text-brand-900 uppercase tracking-wider"><i class="fa-solid fa-folder-open mr-1.5 text-brand-600"></i>১. প্রাথমিক আদেশ ও শিশুর পরিচিতি তথ্য (আদেশ প্রাপ্তির সময় পূরণীয়)</h4>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">আদেশ প্রাপ্তির তারিখ <span class="text-red-500">*</span></label>
+                                <input type="date" id="sir_c_order_date" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">স্মারক নং ও তারিখ <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_memo_no" placeholder="স্মারক নং ও তারিখ" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">আদালতের নাম <span class="text-red-500">*</span></label>
+                                <select id="sir_c_court_name" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="শিশু আদালত, রাজশাহী">শিশু আদালত, রাজশাহী</option>
+                                    <option value="নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-১, রাজশাহী">নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-১, রাজশাহী</option>
+                                    <option value="নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-২, রাজশাহী">নারী ও শিশু নির্যাতন দমন ট্রাইব্যুনাল-২, রাজশাহী</option>
+                                    <option value="অন্যান্য আদালত">অন্যান্য আদালত</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">শিশু মামলা নম্বর ও ধারা <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_case_no" placeholder="শিশু মামলা নম্বর ও ধারা" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">শিশুর নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_name" placeholder="শিশুর পূর্ণ নাম" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">জন্ম তারিখ ও বয়স <span class="text-red-500">*</span></label>
+                                <div class="flex gap-2">
+                                    <input type="date" id="sir_c_dob" class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none">
+                                    <input type="number" id="sir_c_age" placeholder="বয়স (বছর)" required class="w-1/2 border rounded-lg px-3 py-2 text-sm outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">লিঙ্গ ও জন্ম নিবন্ধন নং</label>
+                                <div class="flex gap-2">
+                                    <select id="sir_c_gender" class="w-1/3 border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                        <option value="ছেলে">ছেলে</option>
+                                        <option value="মেয়ে">মেয়ে</option>
+                                    </select>
+                                    <input type="text" id="sir_c_birth_reg" placeholder="জন্ম নিবন্ধন নম্বর" class="w-2/3 border rounded-lg px-3 py-2 text-sm outline-none">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">পিতার নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_father" placeholder="পিতার নাম" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">মাতার নাম <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_mother" placeholder="মাতার নাম" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">অভিভাবকের মোবাইল নম্বর <span class="text-red-500">*</span></label>
+                                <input type="text" id="sir_c_mobile" placeholder="অভিভাবকের মোবাইল নম্বর" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">উপজেলা / থানা <span class="text-red-500">*</span></label>
+                                <select id="sir_c_upazila" required class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="">-- উপজেলা / থানা নির্বাচন করুন --</option>
+                                    <option value="পবা">পবা</option>
+                                    <option value="গোদাগাড়ী">গোদাগাড়ী</option>
+                                    <option value="তানোর">তানোর</option>
+                                    <option value="মোহনপুর">মোহনপুর</option>
+                                    <option value="বাগমারা">বাগমারা</option>
+                                    <option value="দুর্গাপুর">দুর্গাপুর</option>
+                                    <option value="পুঠিয়া">পুঠিয়া</option>
+                                    <option value="চারঘাট">চারঘাট</option>
+                                    <option value="বাঘা">বাঘা</option>
+                                    <option value="বোয়ালিয়া">বোয়ালিয়া</option>
+                                    <option value="রাজপাড়া">রাজপাড়া</option>
+                                    <option value="কাশিয়াডাঙ্গা">কাশিয়াডাঙ্গা</option>
+                                    <option value="চন্দ্রিমা">চন্দ্রিমা</option>
+                                    <option value="মতিহার">মতিহার</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">বর্তমান ও স্থায়ী ঠিকানা</label>
+                                <input type="text" id="sir_c_address" placeholder="গ্রাম, ডাকঘর, ইউনিয়ন, জেলা" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">শিশুর বর্তমান অবস্থান (হেফাজত/কেন্দ্র)</label>
+                                <select id="sir_c_custody" class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="শিশু উন্নয়ন কেন্দ্র (বালক), পুলেরহাট, যশোর">শিশু উন্নয়ন কেন্দ্র (বালক), পুলেরহাট, যশোর</option>
+                                    <option value="শিশু উন্নয়ন কেন্দ্র (বালিকা), কোনাবাড়ী, গাজীপুর">শিশু উন্নয়ন কেন্দ্র (বালিকা), কোনাবাড়ী, গাজীপুর</option>
+                                    <option value="সেফহোম, বায়া, রাজশাহী">সেফহোম, বায়া, রাজশাহী</option>
+                                    <option value="পিতা-মাতা / অভিভাবকের হেফাজতে (জামিনে)">পিতা-মাতা / অভিভাবকের হেফাজতে (জামিনে)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">প্রতিবেদনের বর্তমান অবস্থা</label>
+                                <select id="sir_c_status" class="w-full border rounded-lg px-3 py-2 text-sm outline-none bg-white">
+                                    <option value="তদন্তাধীন">তদন্তাধীন (প্রাথমিক এন্ট্রি)</option>
+                                    <option value="দাখিল হয়েছে">দাখিল হয়েছে</option>
+                                </select>
+                            </div>
+
+                            <!-- ২. সরেজমিন তদন্ত পরবর্তী বিস্তারিত তথ্য (ঐচ্ছিক - তদন্ত শেষে রেজিস্ট্রার থেকে এডিট করে পূরণযোগ্য) -->
+                            <div class="md:col-span-2 bg-amber-50/80 px-4 py-2.5 rounded-xl border border-amber-200 mt-2">
+                                <h4 class="text-xs font-bold text-amber-900 uppercase tracking-wider"><i class="fa-solid fa-magnifying-glass-chart mr-1.5 text-amber-600"></i>২. সরেজমিন সামাজিক অনুসন্ধান তথ্যাদি (ঐচ্ছিক — তদন্ত শেষে রেজিস্ট্রার থেকে এডিট করে পূরণ করুন)</h4>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">শিশুর শিক্ষা ও স্কুল ইতিহাস</label>
+                                <textarea id="sir_c_education" rows="2" placeholder="বর্তমান শ্রেণি, বিদ্যালয়ের নাম, লেখাপড়ায় আগ্রহ বা স্কুল থেকে ঝরে পড়ার কারণ..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">বাসস্থান</label>
+                                <textarea id="sir_c_residence" rows="2" placeholder="বসতবাড়ির ধরন (কাঁচা/পাকা/ভাড়া/নিজস্ব), বসবাসের পরিবেশ ও পারিপার্শ্বিক অবস্থা..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">পারিবারিক ইতিহাস</label>
+                                <textarea id="sir_c_family_history" rows="2" placeholder="পরিবারের সদস্যদের বিবরণ, পিতা-মাতার সম্পর্ক, পারিবারিক শৃঙ্খলা ও শিশুর প্রতি যত্নশীলতা..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">কাজের ইতিহাস</label>
+                                <textarea id="sir_c_work_history" rows="2" placeholder="শিশু কোনো কাজে বা শিশুশ্রমে নিয়োজিত ছিল কি না, কর্মস্থলের ধরন ও অভিজ্ঞতা..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">অর্থনৈতিক অবস্থা</label>
+                                <textarea id="sir_c_economic_status" rows="2" placeholder="পরিবারের আয়ের উৎস, মাসিক আয়-ব্যয়, জমিজমা ও সামগ্রিক আর্থিক সচ্ছলতা/অসচ্ছলতা..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">স্বাস্থ্য</label>
+                                <textarea id="sir_c_health" rows="2" placeholder="শিশুর শারীরিক ও মানসিক স্বাস্থ্য, কোনো দীর্ঘমেয়াদী রোগ, প্রতিবন্ধিতা বা মাদকাসক্তির ইতিহাস..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">সামাজিক ইতিহাস</label>
+                                <textarea id="sir_c_social_history" rows="2" placeholder="বন্ধুবান্ধব ও সঙ্গদোষ, খেলাধুলা, প্রতিবেশী ও সমাজের মানুষের সাথে শিশুর আচরণ ও সম্পর্ক..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">অপরাধ সংঘটনের প্রেক্ষাপট/পরিস্থিতি</label>
+                                <textarea id="sir_c_offense_context" rows="2" placeholder="ঘটনার কারণ, পারিপার্শ্বিক চাপ, প্ররোচনা বা কোন পরিস্থিতিতে শিশু আইনের সাথে সংঘাতে জড়িয়েছে..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">পূর্ব অপরাধের ইতিহাস</label>
+                                <textarea id="sir_c_prior_offense" rows="2" placeholder="পূর্বে শিশুর বিরুদ্ধে কোনো মামলা, জিডি বা অপরাধমূলক কর্মকাণ্ডের রেকর্ড আছে কি না..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">সরেজমিন তদন্তের তারিখ</label>
+                                <input type="date" id="sir_c_investigation_date" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">প্রতিবেদন দাখিলের তারিখ</label>
+                                <input type="date" id="sir_c_submit_date" class="w-full border rounded-lg px-3 py-2 text-sm outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">প্রবেশন অফিসারের সুপারিশ ও মতামত (বিকল্প ব্যবস্থা / প্রবেশন / পারিবারিক পুনঃএকত্রীকরণ)</label>
+                                <textarea id="sir_c_recommendation" rows="3" placeholder="শিশুর সর্বোত্তম স্বার্থ বিবেচনায় প্রবেশন অফিসারের সুনির্দিষ্ট সুপারিশ..." class="w-full border rounded-lg px-3 py-2 text-sm outline-none"></textarea>
+                            </div>
+
+                            <div class="md:col-span-2 flex flex-wrap justify-end gap-3 pt-4 border-t">
+                                <button type="button" onclick="resetSirChildForm()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium px-5 py-2.5 rounded-xl transition text-sm cursor-pointer">রিসেট</button>
+                                <button type="button" onclick="previewChildSIRFromForm()" class="bg-slate-700 hover:bg-slate-800 text-white font-medium px-5 py-2.5 rounded-xl shadow transition text-sm flex items-center cursor-pointer">
+                                    <i class="fa-solid fa-file-pdf mr-2"></i> প্রতিবেদন প্রিভিউ / ডাউনলোড
+                                </button>
+                                <button type="submit" id="sir-child-submit-btn" class="bg-brand-600 hover:bg-brand-700 text-white font-medium px-6 py-2.5 rounded-xl shadow transition text-sm flex items-center cursor-pointer">
+                                    <i class="fa-solid fa-floppy-disk mr-2"></i> শিশু প্রতিবেদন সংরক্ষণ করুন
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 10. সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার - প্রবেশনার রেজিস্ট্রার -->
+                <section id="view-sir-reg-probationer" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center border-b pb-4 gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-book-bookmark text-brand-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার (প্রবেশনার রেজিস্ট্রার)</h3>
+                                <p class="text-xs text-gray-500 mt-1">প্রবেশনারদের সামাজিক অনুসন্ধান প্রতিবেদনের সকল এন্ট্রিকৃত তথ্যের তালিকা।</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="sir-p-search" onkeyup="loadSirProbationerRegister()" placeholder="নাম, মামলা নং বা উপজেলা..." class="border rounded-xl px-3 py-2 text-xs outline-none">
+                                <button type="button" onclick="switchTab('sir-probationer')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium shadow cursor-pointer">
+                                    <i class="fa-solid fa-plus mr-1"></i> নতুন এন্ট্রি
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[1100px]">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 text-xs uppercase font-bold border-b">
+                                        <th class="p-3">ক্র: নং</th>
+                                        <th class="p-3">আদেশ প্রাপ্তির তারিখ ও স্মারক</th>
+                                        <th class="p-3">আদালত ও মামলা নম্বর</th>
+                                        <th class="p-3">প্রবেশনারের নাম, পিতা ও বয়স</th>
+                                        <th class="p-3">উপজেলা ও ঠিকানা</th>
+                                        <th class="p-3">মোবাইল ও NID</th>
+                                        <th class="p-3">দাখিলের তারিখ ও অবস্থা</th>
+                                        <th class="p-3">সুপারিশ / মন্তব্য</th>
+                                        <th class="p-3 text-center">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sir-reg-probationer-body" class="text-sm text-gray-600 divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11. সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার - শিশু রেজিস্ট্রার -->
+                <section id="view-sir-reg-child" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center border-b pb-4 gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-gray-800"><i class="fa-solid fa-book-bookmark text-brand-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার (শিশু রেজিস্ট্রার)</h3>
+                                <p class="text-xs text-gray-500 mt-1">শিশুদের সামাজিক অনুসন্ধান প্রতিবেদনের সকল এন্ট্রিকৃত তথ্যের তালিকা।</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="sir-c-search" onkeyup="loadSirChildRegister()" placeholder="শিশুর নাম, মামলা নং বা উপজেলা..." class="border rounded-xl px-3 py-2 text-xs outline-none">
+                                <button type="button" onclick="switchTab('sir-child')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs px-3.5 py-2 rounded-xl font-medium shadow cursor-pointer">
+                                    <i class="fa-solid fa-plus mr-1"></i> নতুন এন্ট্রি
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[1150px]">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-700 text-xs uppercase font-bold border-b">
+                                        <th class="p-3">ক্র: নং</th>
+                                        <th class="p-3">আদেশ প্রাপ্তির তারিখ ও স্মারক</th>
+                                        <th class="p-3">আদালত ও শিশু মামলা নং</th>
+                                        <th class="p-3">শিশুর নাম, পিতা-মাতা ও বয়স</th>
+                                        <th class="p-3">উপজেলা ও ঠিকানা</th>
+                                        <th class="p-3">বর্তমান অবস্থান</th>
+                                        <th class="p-3">দাখিলের তারিখ ও অবস্থা</th>
+                                        <th class="p-3">সুপারিশ</th>
+                                        <th class="p-3 text-center">অ্যাকশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sir-reg-child-body" class="text-sm text-gray-600 divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- PRINTABLE INTAKE REPORT -->
-                <div id="printable-report" class="hidden">
+                <div id="printable-report" class="printable-section hidden">
                     <div class="text-center space-y-1.5 mb-8 border-b-2 border-gray-800 pb-4">
                         <h2 class="text-2xl font-bold">প্রবেশন অফিস, সমাজসেবা অধিদপ্তর</h2>
                         <h3 class="text-lg font-semibold">প্রবেশন অফিসারের কার্যালয়, রাজশাহী</h3>
@@ -734,7 +1192,7 @@
                 </div>
 
                 <!-- PRINTABLE DISTRICT REGISTER REPORT -->
-                <div id="printable-register-report" class="hidden">
+                <div id="printable-register-report" class="printable-section hidden">
                     <div class="text-center space-y-1.5 mb-6 border-b-2 border-gray-800 pb-4">
                         <h2 class="text-xl font-bold">প্রবেশন অফিসারের কার্যালয়, রাজশাহী</h2>
                         <h3 class="text-base font-bold underline">জেলা কার্যালয় হাজিরা রেজিস্টার ও তালিকা</h3>
@@ -748,7 +1206,7 @@
                 </div>
 
                 <!-- PRINTABLE MONTHLY MEETING REPORT -->
-                <div id="printable-monthly-report" class="hidden">
+                <div id="printable-monthly-report" class="printable-section hidden">
                     <div class="text-center space-y-1.5 mb-6 border-b-2 border-gray-800 pb-4">
                         <h2 class="text-xl font-bold">প্রবেশন অফিসারের কার্যালয়, রাজশাহী</h2>
                         <h3 class="text-base font-bold underline">মাসিক সমন্বয় ও পর্যালোচনা মিটিং প্রতিবেদন</h3>
@@ -761,7 +1219,7 @@
                 </div>
 
                 <!-- PRINTABLE SOK KA REPORT VIEW -->
-                <div id="printable-sok-ka" class="hidden bg-white p-4 text-black text-xs">
+                <div id="printable-sok-ka" class="printable-section hidden bg-white p-4 text-black text-xs">
                     <div class="flex justify-between items-start mb-4">
                         <div>
                             <h2 class="text-base font-bold">প্রবেশন এন্ড আফটার কেয়ার কার্যক্রমের মাসিক অগ্রগতি প্রতিবেদন</h2>
@@ -777,6 +1235,48 @@
                     <div class="mt-20 flex justify-between px-6">
                         <div><p>প্রস্তুতকারী</p></div>
                         <div class="text-center"><p class="border-t border-black pt-1 font-bold">প্রবেশন অফিসার</p><p>রাজশাহী</p></div>
+                    </div>
+                </div>
+
+                <!-- PRINTABLE COURT SOCIAL INQUIRY REPORT (CHILD) -->
+                <div id="printable-sir-child" class="printable-section hidden bg-white p-6 text-black text-sm leading-relaxed">
+                    <div class="text-center space-y-1 mb-5 border-b-2 border-black pb-3">
+                        <p class="text-xs font-semibold">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
+                        <h2 class="text-xl font-bold">প্রবেশন অফিসারের কার্যালয়, রাজশাহী</h2>
+                        <p class="text-xs">সমাজসেবা অধিদপ্তর, সমাজকল্যাণ মন্ত্রণালয়</p>
+                        <h3 class="text-base font-bold underline pt-2">সামাজিক অনুসন্ধান প্রতিবেদন (Social Inquiry Report)</h3>
+                        <p class="text-xs font-medium">[শিশু আইন, ২০১৩ এর বিধান মোতাবেক বিজ্ঞ আদালতে দাখিলের জন্য প্রস্তুতকৃত]</p>
+                    </div>
+                    <div id="printable-sir-child-body" class="space-y-3"></div>
+                    <div class="mt-20 flex justify-between items-end px-4 text-sm">
+                        <div class="text-left">
+                            <p>তারিখ: <span id="sir-child-print-date"></span></p>
+                        </div>
+                        <div class="text-center w-64">
+                            <p class="border-t border-black pt-1.5 font-bold">প্রবেশন অফিসার</p>
+                            <p class="text-xs">জেলা প্রবেশন কার্যালয়, রাজশাহী</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRINTABLE COURT SOCIAL INQUIRY REPORT (PROBATIONER) -->
+                <div id="printable-sir-probationer" class="printable-section hidden bg-white p-6 text-black text-sm leading-relaxed">
+                    <div class="text-center space-y-1 mb-5 border-b-2 border-black pb-3">
+                        <p class="text-xs font-semibold">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>
+                        <h2 class="text-xl font-bold">প্রবেশন অফিসারের কার্যালয়, রাজশাহী</h2>
+                        <p class="text-xs">সমাজসেবা অধিদপ্তর, সমাজকল্যাণ মন্ত্রণালয়</p>
+                        <h3 class="text-base font-bold underline pt-2">সামাজিক অনুসন্ধান প্রতিবেদন (Social Inquiry Report)</h3>
+                        <p class="text-xs font-medium">[প্রবেশন অব অফেন্ডার্স অর্ডিন্যান্স, ১৯৬০ এর বিধান মোতাবেক বিজ্ঞ আদালতে দাখিলের জন্য প্রস্তুতকৃত]</p>
+                    </div>
+                    <div id="printable-sir-probationer-body" class="space-y-3"></div>
+                    <div class="mt-20 flex justify-between items-end px-4 text-sm">
+                        <div class="text-left">
+                            <p>তারিখ: <span id="sir-prob-print-date"></span></p>
+                        </div>
+                        <div class="text-center w-64">
+                            <p class="border-t border-black pt-1.5 font-bold">প্রবেশন অফিসার</p>
+                            <p class="text-xs">জেলা প্রবেশন কার্যালয়, রাজশাহী</p>
+                        </div>
                     </div>
                 </div>
 
@@ -862,6 +1362,13 @@
             document.querySelector('aside').classList.toggle('hidden');
         }
 
+        function toggleSubmenu(submenuId, chevronId) {
+            const submenu = document.getElementById(submenuId);
+            const chevron = document.getElementById(chevronId);
+            if(submenu) submenu.classList.toggle('hidden');
+            if(chevron) chevron.classList.toggle('rotate-180');
+        }
+
         async function switchTab(tabId) {
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
             document.getElementById('view-' + tabId).classList.remove('hidden');
@@ -876,6 +1383,15 @@
                 activeNav.classList.remove('hover:bg-brand-800');
             }
 
+            if(tabId === 'sir-probationer' || tabId === 'sir-child') {
+                document.getElementById('sir-entry-submenu').classList.remove('hidden');
+                document.getElementById('sir-entry-chevron').classList.add('rotate-180');
+            }
+            if(tabId === 'sir-reg-probationer' || tabId === 'sir-reg-child') {
+                document.getElementById('sir-register-submenu').classList.remove('hidden');
+                document.getElementById('sir-register-chevron').classList.add('rotate-180');
+            }
+
             const titles = {
                 'dashboard-district': 'জেলা ড্যাশবোর্ড ওভারভিউ',
                 'dashboard-upazila': 'উপজেলা ড্যাশবোর্ড ওভারভিউ',
@@ -883,7 +1399,11 @@
                 'register-district': 'জেলা কার্যালয় হাজিরা রেজিস্টার ও ফিল্টারিং',
                 'register-upazila': 'উপজেলা কার্যালয় হাজিরা রেজিস্টার',
                 'database': 'প্রবেশনার ডাটাবেস ও আপডেট',
-                'reports': 'মাসিক রিপোর্ট ও এক্সপোর্ট'
+                'reports': 'মাসিক রিপোর্ট ও এক্সপোর্ট',
+                'sir-probationer': 'সামাজিক অনুসন্ধান প্রতিবেদন - প্রবেশনার এন্ট্রি',
+                'sir-child': 'সামাজিক অনুসন্ধান প্রতিবেদন - শিশু এন্ট্রি',
+                'sir-reg-probationer': 'সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার - প্রবেশনার',
+                'sir-reg-child': 'সামাজিক অনুসন্ধান প্রতিবেদন রেজিস্ট্রার - শিশু'
             };
             document.getElementById('page-title').innerText = titles[tabId] || '';
 
@@ -892,6 +1412,572 @@
             if(tabId === 'register-district') await loadDistrictRegister();
             if(tabId === 'register-upazila') await loadUpazilaRegister();
             if(tabId === 'database') await loadDatabase();
+            if(tabId === 'sir-reg-probationer') loadSirProbationerRegister();
+            if(tabId === 'sir-reg-child') loadSirChildRegister();
+        }
+
+        // --- সামাজিক অনুসন্ধান প্রতিবেদন (প্রবেশনার ও শিশু) STORAGE & LOGIC ---
+        function getSirProbationerDB() {
+            try {
+                let raw = localStorage.getItem('sir_probationer_db_rajshahi');
+                let parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSirProbationerDB(data) {
+            localStorage.setItem('sir_probationer_db_rajshahi', JSON.stringify(data));
+        }
+
+        function getSirChildDB() {
+            try {
+                let raw = localStorage.getItem('sir_child_db_rajshahi');
+                let parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSirChildDB(data) {
+            localStorage.setItem('sir_child_db_rajshahi', JSON.stringify(data));
+        }
+
+        document.getElementById('sir-probationer-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let list = getSirProbationerDB();
+            let newEntry = {
+                id: Date.now(),
+                order_date: document.getElementById('sir_p_order_date').value,
+                memo_no: document.getElementById('sir_p_memo_no').value.trim(),
+                court_name: document.getElementById('sir_p_court_name').value,
+                case_no: document.getElementById('sir_p_case_no').value.trim(),
+                name: document.getElementById('sir_p_name').value.trim(),
+                father: document.getElementById('sir_p_father').value.trim(),
+                mother: document.getElementById('sir_p_mother').value.trim(),
+                age: document.getElementById('sir_p_age').value,
+                gender: document.getElementById('sir_p_gender').value,
+                edu_occ: document.getElementById('sir_p_edu_occ').value.trim(),
+                mobile_nid: document.getElementById('sir_p_mobile_nid').value.trim(),
+                upazila: document.getElementById('sir_p_upazila').value,
+                address: document.getElementById('sir_p_address').value.trim(),
+                family_socio: document.getElementById('sir_p_family_socio').value.trim(),
+                criminal_history: document.getElementById('sir_p_criminal_history').value.trim(),
+                investigation_date: document.getElementById('sir_p_investigation_date').value,
+                submit_date: document.getElementById('sir_p_submit_date').value,
+                status: document.getElementById('sir_p_status').value,
+                recommendation: document.getElementById('sir_p_recommendation').value.trim()
+            };
+            list.push(newEntry);
+            saveSirProbationerDB(list);
+            alert('প্রবেশনারের সামাজিক অনুসন্ধান প্রতিবেদন সফলভাবে সংরক্ষণ করা হয়েছে!');
+            this.reset();
+            switchTab('sir-reg-probationer');
+        });
+
+        document.getElementById('sir-child-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let list = getSirChildDB();
+            let editId = document.getElementById('sir_c_edit_id').value;
+
+            let entryData = {
+                id: editId ? Number(editId) : Date.now(),
+                order_date: document.getElementById('sir_c_order_date').value,
+                memo_no: document.getElementById('sir_c_memo_no').value.trim(),
+                court_name: document.getElementById('sir_c_court_name').value,
+                case_no: document.getElementById('sir_c_case_no').value.trim(),
+                name: document.getElementById('sir_c_name').value.trim(),
+                dob: document.getElementById('sir_c_dob').value,
+                age: document.getElementById('sir_c_age').value,
+                gender: document.getElementById('sir_c_gender').value,
+                birth_reg: document.getElementById('sir_c_birth_reg').value.trim(),
+                father: document.getElementById('sir_c_father').value.trim(),
+                mother: document.getElementById('sir_c_mother').value.trim(),
+                mobile: document.getElementById('sir_c_mobile').value.trim(),
+                upazila: document.getElementById('sir_c_upazila').value,
+                address: document.getElementById('sir_c_address').value.trim(),
+                custody: document.getElementById('sir_c_custody').value,
+                status: document.getElementById('sir_c_status').value,
+                education: document.getElementById('sir_c_education').value.trim(),
+                residence: document.getElementById('sir_c_residence').value.trim(),
+                family_history: document.getElementById('sir_c_family_history').value.trim(),
+                work_history: document.getElementById('sir_c_work_history').value.trim(),
+                economic_status: document.getElementById('sir_c_economic_status').value.trim(),
+                health: document.getElementById('sir_c_health').value.trim(),
+                social_history: document.getElementById('sir_c_social_history').value.trim(),
+                offense_context: document.getElementById('sir_c_offense_context').value.trim(),
+                prior_offense: document.getElementById('sir_c_prior_offense').value.trim(),
+                investigation_date: document.getElementById('sir_c_investigation_date').value,
+                submit_date: document.getElementById('sir_c_submit_date').value,
+                recommendation: document.getElementById('sir_c_recommendation').value.trim()
+            };
+
+            if(editId) {
+                let idx = list.findIndex(item => item.id == editId);
+                if(idx !== -1) {
+                    list[idx] = entryData;
+                }
+                saveSirChildDB(list);
+                alert('শিশুর সামাজিক অনুসন্ধান প্রতিবেদন সফলভাবে হালনাগাদ (আপডেট) করা হয়েছে!');
+                resetSirChildForm();
+                switchTab('sir-reg-child');
+            } else {
+                list.push(entryData);
+                saveSirChildDB(list);
+                alert('শিশুর প্রাথমিক তথ্য সফলভাবে সংরক্ষণ করা হয়েছে! তদন্ত শেষে রেজিস্ট্রার থেকে এডিট করে পূর্ণাঙ্গ প্রতিবেদন তৈরি করতে পারবেন।');
+                resetSirChildForm();
+                switchTab('sir-reg-child');
+            }
+        });
+
+        function editSirChild(id) {
+            let list = getSirChildDB();
+            let item = list.find(i => i.id == id);
+            if(!item) return;
+
+            document.getElementById('sir_c_edit_id').value = item.id;
+            document.getElementById('sir_c_order_date').value = item.order_date || '';
+            document.getElementById('sir_c_memo_no').value = item.memo_no || '';
+            document.getElementById('sir_c_court_name').value = item.court_name || 'শিশু আদালত, রাজশাহী';
+            document.getElementById('sir_c_case_no').value = item.case_no || '';
+            document.getElementById('sir_c_name').value = item.name || '';
+            document.getElementById('sir_c_dob').value = item.dob || '';
+            document.getElementById('sir_c_age').value = item.age || '';
+            document.getElementById('sir_c_gender').value = item.gender || 'ছেলে';
+            document.getElementById('sir_c_birth_reg').value = item.birth_reg || '';
+            document.getElementById('sir_c_father').value = item.father || '';
+            document.getElementById('sir_c_mother').value = item.mother || '';
+            document.getElementById('sir_c_mobile').value = item.mobile || '';
+            document.getElementById('sir_c_upazila').value = item.upazila || '';
+            document.getElementById('sir_c_address').value = item.address || '';
+            document.getElementById('sir_c_custody').value = item.custody || 'শিশু উন্নয়ন কেন্দ্র (বালক), পুলেরহাট, যশোর';
+            document.getElementById('sir_c_status').value = item.status || 'তদন্তাধীন';
+            document.getElementById('sir_c_education').value = item.education || '';
+            document.getElementById('sir_c_residence').value = item.residence || '';
+            document.getElementById('sir_c_family_history').value = item.family_history || item.family_mental || '';
+            document.getElementById('sir_c_work_history').value = item.work_history || '';
+            document.getElementById('sir_c_economic_status').value = item.economic_status || '';
+            document.getElementById('sir_c_health').value = item.health || '';
+            document.getElementById('sir_c_social_history').value = item.social_history || '';
+            document.getElementById('sir_c_offense_context').value = item.offense_context || '';
+            document.getElementById('sir_c_prior_offense').value = item.prior_offense || '';
+            document.getElementById('sir_c_investigation_date').value = item.investigation_date || '';
+            document.getElementById('sir_c_submit_date').value = item.submit_date || '';
+            document.getElementById('sir_c_recommendation').value = item.recommendation || '';
+
+            document.getElementById('sir-child-form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন (শিশু) - তদন্ত তথ্য সংযোজন ও এডিট`;
+            document.getElementById('sir-child-submit-btn').innerHTML = `<i class="fa-solid fa-floppy-disk mr-2"></i> আপডেট সংরক্ষণ করুন`;
+            document.getElementById('sir-c-cancel-edit-btn').classList.remove('hidden');
+
+            switchTab('sir-child');
+            document.getElementById('page-title').innerText = 'সামাজিক অনুসন্ধান প্রতিবেদন - শিশু তথ্য এডিট';
+        }
+
+        function resetSirChildForm() {
+            document.getElementById('sir-child-form').reset();
+            document.getElementById('sir_c_edit_id').value = '';
+            document.getElementById('sir-child-form-title').innerHTML = `<i class="fa-solid fa-child-reaching text-brand-600 mr-2"></i>সামাজিক অনুসন্ধান প্রতিবেদন (শিশু) - তথ্য এন্ট্রি ফর্ম`;
+            document.getElementById('sir-child-submit-btn').innerHTML = `<i class="fa-solid fa-floppy-disk mr-2"></i> শিশু প্রতিবেদন সংরক্ষণ করুন`;
+            document.getElementById('sir-c-cancel-edit-btn').classList.add('hidden');
+        }
+
+        function loadSirProbationerRegister() {
+            let list = getSirProbationerDB();
+            let query = (document.getElementById('sir-p-search').value || '').toLowerCase();
+            let tbody = document.getElementById('sir-reg-probationer-body');
+            tbody.innerHTML = '';
+
+            let filtered = list.filter(item =>
+                !query ||
+                (item.name || '').toLowerCase().includes(query) ||
+                (item.case_no || '').toLowerCase().includes(query) ||
+                (item.upazila || '').toLowerCase().includes(query)
+            );
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-gray-400">কোনো প্রবেশনার সামাজিক অনুসন্ধান প্রতিবেদন পাওয়া যায়নি।</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((item, index) => {
+                let badge = item.status === 'দাখিল হয়েছে'
+                    ? `<span class="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded font-semibold">${item.status}</span>`
+                    : `<span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded font-semibold">${item.status}</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-3 font-semibold text-gray-500">${index + 1}</td>
+                        <td class="p-3 text-xs"><b>${item.order_date || 'N/A'}</b><br><span class="text-gray-500">স্মারক: ${item.memo_no || 'N/A'}</span></td>
+                        <td class="p-3 text-xs"><b>${item.case_no}</b><br><span class="text-gray-500">${item.court_name}</span></td>
+                        <td class="p-3 text-xs"><strong class="text-gray-900">${item.name}</strong> (${item.age} বছর, ${item.gender})<br><span class="text-gray-500">পিতা: ${item.father}</span></td>
+                        <td class="p-3 text-xs"><b>${item.upazila}</b><br><span class="text-gray-500">${item.address || ''}</span></td>
+                        <td class="p-3 text-xs text-blue-700 font-medium">${item.mobile_nid || 'N/A'}</td>
+                        <td class="p-3 text-xs">${badge}<br><span class="text-gray-500">${item.submit_date ? 'তারিখ: ' + item.submit_date : ''}</span></td>
+                        <td class="p-3 text-xs max-w-[200px]">${item.recommendation || '-'}</td>
+                        <td class="p-3 text-center whitespace-nowrap space-x-1">
+                            <button type="button" onclick="downloadProbationerSIRReport(${item.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2.5 py-1.5 rounded shadow cursor-pointer" title="আদালতে জমা দেওয়ার প্রতিবেদন ডাউনলোড / প্রিন্ট">
+                                <i class="fa-solid fa-file-arrow-down"></i> প্রতিবেদন
+                            </button>
+                            <button type="button" onclick="deleteSirProbationer(${item.id})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2.5 py-1.5 rounded shadow cursor-pointer" title="মুছে ফেলুন">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteSirProbationer(id) {
+            if(confirm('আপনি কি নিশ্চিতভাবে এই প্রতিবেদনটি মুছে ফেলতে চান?')) {
+                let updated = getSirProbationerDB().filter(i => i.id !== id);
+                saveSirProbationerDB(updated);
+                loadSirProbationerRegister();
+            }
+        }
+
+        function loadSirChildRegister() {
+            let list = getSirChildDB();
+            let query = (document.getElementById('sir-c-search').value || '').toLowerCase();
+            let tbody = document.getElementById('sir-reg-child-body');
+            tbody.innerHTML = '';
+
+            let filtered = list.filter(item =>
+                !query ||
+                (item.name || '').toLowerCase().includes(query) ||
+                (item.case_no || '').toLowerCase().includes(query) ||
+                (item.upazila || '').toLowerCase().includes(query)
+            );
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-gray-400">কোনো শিশুর সামাজিক অনুসন্ধান প্রতিবেদন পাওয়া যায়নি।</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((item, index) => {
+                let badge = item.status === 'দাখিল হয়েছে'
+                    ? `<span class="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded font-semibold">${item.status}</span>`
+                    : `<span class="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 rounded font-semibold">${item.status}</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-3 font-semibold text-gray-500">${index + 1}</td>
+                        <td class="p-3 text-xs"><b>${item.order_date || 'N/A'}</b><br><span class="text-gray-500">স্মারক: ${item.memo_no || 'N/A'}</span></td>
+                        <td class="p-3 text-xs"><b>${item.case_no}</b><br><span class="text-gray-500">${item.court_name}</span></td>
+                        <td class="p-3 text-xs"><strong class="text-gray-900">${item.name}</strong> (${item.age} বছর, ${item.gender})<br><span class="text-gray-500">পিতা: ${item.father}, মাতা: ${item.mother}</span><br><span class="text-blue-600">${item.mobile}</span></td>
+                        <td class="p-3 text-xs"><b>${item.upazila}</b><br><span class="text-gray-500">${item.address || ''}</span></td>
+                        <td class="p-3 text-xs text-brand-800 font-medium">${item.custody || 'N/A'}</td>
+                        <td class="p-3 text-xs">${badge}<br><span class="text-gray-500">${item.submit_date ? 'তারিখ: ' + item.submit_date : ''}</span></td>
+                        <td class="p-3 text-xs max-w-[200px]">${item.recommendation || '-'}</td>
+                        <td class="p-3 text-center whitespace-nowrap space-x-1">
+                            <button type="button" onclick="editSirChild(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-2.5 py-1.5 rounded shadow cursor-pointer" title="তদন্ত তথ্য পূরণ / এডিট করুন">
+                                <i class="fa-solid fa-pen-to-square"></i> এডিট
+                            </button>
+                            <button type="button" onclick="downloadChildSIRReport(${item.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2.5 py-1.5 rounded shadow cursor-pointer" title="আদালতে জমা দেওয়ার প্রতিবেদন ডাউনলোড / প্রিন্ট">
+                                <i class="fa-solid fa-file-arrow-down"></i> প্রতিবেদন
+                            </button>
+                            <button type="button" onclick="deleteSirChild(${item.id})" class="bg-red-500 hover:bg-red-600 text-white text-xs px-2 py-1.5 rounded shadow cursor-pointer" title="মুছে ফেলুন">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteSirChild(id) {
+            if(confirm('আপনি কি নিশ্চিতভাবে এই শিশুর প্রতিবেদনটি মুছে ফেলতে চান?')) {
+                let updated = getSirChildDB().filter(i => i.id !== id);
+                saveSirChildDB(updated);
+                loadSirChildRegister();
+            }
+        }
+
+        function renderChildSIRPrintHTML(item) {
+            let todayStr = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('sir-child-print-date').innerText = item.submit_date || todayStr;
+
+            const safe = (val) => val && val.trim() !== '' ? val.replace(/\n/g, '<br>') : 'তদন্ত সাপেক্ষে তথ্য সংযোজনীয় / প্রযোজ্য নয়';
+
+            let bodyHTML = `
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">বিজ্ঞ আদালতের নাম:</td>
+                        <td class="border border-black p-2 w-1/4">${item.court_name || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">মামলা নম্বর ও ধারা:</td>
+                        <td class="border border-black p-2 w-1/4 font-semibold">${item.case_no || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">স্মারক নং ও তারিখ:</td>
+                        <td class="border border-black p-2">${item.memo_no || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">আদেশ প্রাপ্তির তারিখ:</td>
+                        <td class="border border-black p-2">${item.order_date || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">সরেজমিন তদন্তের তারিখ:</td>
+                        <td class="border border-black p-2">${item.investigation_date || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">প্রতিবেদন দাখিলের তারিখ:</td>
+                        <td class="border border-black p-2">${item.submit_date || 'N/A'}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">ক. শিশুর প্রাথমিক পরিচিতি:</h4>
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">শিশুর নাম:</td>
+                        <td class="border border-black p-2 w-1/4 font-bold">${item.name || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">বয়স ও জন্ম তারিখ:</td>
+                        <td class="border border-black p-2 w-1/4">${item.age ? item.age + ' বছর' : 'N/A'} ${item.dob ? '(' + item.dob + ')' : ''}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">লিঙ্গ:</td>
+                        <td class="border border-black p-2">${item.gender || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">জন্ম নিবন্ধন নম্বর:</td>
+                        <td class="border border-black p-2">${item.birth_reg || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">পিতার নাম:</td>
+                        <td class="border border-black p-2">${item.father || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">মাতার নাম:</td>
+                        <td class="border border-black p-2">${item.mother || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">অভিভাবকের মোবাইল:</td>
+                        <td class="border border-black p-2">${item.mobile || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">উপজেলা / থানা:</td>
+                        <td class="border border-black p-2">${item.upazila || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">বর্তমান ও স্থায়ী ঠিকানা:</td>
+                        <td class="border border-black p-2" colspan="3">${item.address || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">শিশুর বর্তমান অবস্থান:</td>
+                        <td class="border border-black p-2" colspan="3">${item.custody || 'N/A'}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">খ. সামাজিক অনুসন্ধানের বিস্তারিত বিবরণ:</h4>
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/3 bg-gray-100">১. শিশুর শিক্ষা ও স্কুল ইতিহাস:</td>
+                        <td class="border border-black p-2">${safe(item.education)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">২. বাসস্থান:</td>
+                        <td class="border border-black p-2">${safe(item.residence)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৩. পারিবারিক ইতিহাস:</td>
+                        <td class="border border-black p-2">${safe(item.family_history || item.family_mental)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৪. কাজের ইতিহাস:</td>
+                        <td class="border border-black p-2">${safe(item.work_history)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৫. অর্থনৈতিক অবস্থা:</td>
+                        <td class="border border-black p-2">${safe(item.economic_status)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৬. স্বাস্থ্য:</td>
+                        <td class="border border-black p-2">${safe(item.health)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৭. সামাজিক ইতিহাস:</td>
+                        <td class="border border-black p-2">${safe(item.social_history)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৮. অপরাধ সংঘটনের প্রেক্ষাপট/পরিস্থিতি:</td>
+                        <td class="border border-black p-2">${safe(item.offense_context)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">৯. পূর্ব অপরাধের ইতিহাস:</td>
+                        <td class="border border-black p-2">${safe(item.prior_offense)}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">গ. প্রবেশন অফিসারের মতামত ও সুপারিশ:</h4>
+                <div class="border border-black p-3 text-xs min-h-[70px]">
+                    ${safe(item.recommendation)}
+                </div>
+            `;
+
+            document.getElementById('printable-sir-child-body').innerHTML = bodyHTML;
+        }
+
+        function triggerPrintElement(targetId) {
+            document.querySelectorAll('.printable-section').forEach(el => {
+                el.classList.remove('print-active');
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            target.classList.remove('hidden');
+            target.classList.add('print-active');
+
+            const cleanup = () => {
+                target.classList.remove('print-active');
+                target.classList.add('hidden');
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+
+            setTimeout(() => {
+                window.print();
+            }, 60);
+        }
+
+        function renderProbationerSIRPrintHTML(item) {
+            let todayStr = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('sir-prob-print-date').innerText = item.submit_date || todayStr;
+            const safe = (val) => val && val.trim() !== '' ? val.replace(/\n/g, '<br>') : 'তদন্ত সাপেক্ষে তথ্য সংযোজনীয় / প্রযোজ্য নয়';
+
+            let bodyHTML = `
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">বিজ্ঞ আদালতের নাম:</td>
+                        <td class="border border-black p-2 w-1/4">${item.court_name || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">মামলা নম্বর ও ধারা:</td>
+                        <td class="border border-black p-2 w-1/4 font-semibold">${item.case_no || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">স্মারক নং ও তারিখ:</td>
+                        <td class="border border-black p-2">${item.memo_no || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">আদেশ প্রাপ্তির তারিখ:</td>
+                        <td class="border border-black p-2">${item.order_date || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">সরেজমিন তদন্তের তারিখ:</td>
+                        <td class="border border-black p-2">${item.investigation_date || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">প্রতিবেদন দাখিলের তারিখ:</td>
+                        <td class="border border-black p-2">${item.submit_date || 'N/A'}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">ক. প্রবেশনার / অভিযুক্ত ব্যক্তির পরিচিতি:</h4>
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">পূর্ণ নাম:</td>
+                        <td class="border border-black p-2 w-1/4 font-bold">${item.name || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold w-1/4 bg-gray-100">বয়স ও লিঙ্গ:</td>
+                        <td class="border border-black p-2 w-1/4">${item.age ? item.age + ' বছর' : 'N/A'} (${item.gender || 'N/A'})</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">পিতার নাম:</td>
+                        <td class="border border-black p-2">${item.father || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">মাতার নাম:</td>
+                        <td class="border border-black p-2">${item.mother || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">শিক্ষাগত যোগ্যতা ও পেশা:</td>
+                        <td class="border border-black p-2">${item.edu_occ || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">মোবাইল নম্বর ও NID:</td>
+                        <td class="border border-black p-2">${item.mobile_nid || 'N/A'}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">উপজেলা / থানা:</td>
+                        <td class="border border-black p-2">${item.upazila || 'N/A'}</td>
+                        <td class="border border-black p-2 font-bold bg-gray-100">বিস্তারিত ঠিকানা:</td>
+                        <td class="border border-black p-2">${item.address || 'N/A'}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">খ. সামাজিক অনুসন্ধানের বিস্তারিত বিবরণ:</h4>
+                <table class="w-full border-collapse border border-black text-xs mb-4">
+                    <tr>
+                        <td class="border border-black p-2 font-bold w-1/3 bg-gray-100">১. পারিবারিক ও আর্থ-সামাজিক অবস্থা:</td>
+                        <td class="border border-black p-2">${safe(item.family_socio)}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black p-2 font-bold bg-gray-100">২. অপরাধের পূর্ব ইতিহাস ও চারিত্রিক বিবরণ:</td>
+                        <td class="border border-black p-2">${safe(item.criminal_history)}</td>
+                    </tr>
+                </table>
+
+                <h4 class="font-bold text-sm underline mb-1">গ. প্রবেশন অফিসারের সুপারিশ ও মন্তব্য:</h4>
+                <div class="border border-black p-3 text-xs min-h-[80px]">
+                    ${safe(item.recommendation)}
+                </div>
+            `;
+            document.getElementById('printable-sir-probationer-body').innerHTML = bodyHTML;
+        }
+
+        function downloadProbationerSIRReport(id) {
+            let list = getSirProbationerDB();
+            let item = list.find(i => i.id == id);
+            if (!item) return;
+            renderProbationerSIRPrintHTML(item);
+            triggerPrintElement('printable-sir-probationer');
+        }
+
+        function previewProbationerSIRFromForm() {
+            let tempItem = {
+                order_date: document.getElementById('sir_p_order_date').value,
+                memo_no: document.getElementById('sir_p_memo_no').value.trim(),
+                court_name: document.getElementById('sir_p_court_name').value,
+                case_no: document.getElementById('sir_p_case_no').value.trim(),
+                name: document.getElementById('sir_p_name').value.trim() || 'নাম উল্লেখ নেই',
+                father: document.getElementById('sir_p_father').value.trim(),
+                mother: document.getElementById('sir_p_mother').value.trim(),
+                age: document.getElementById('sir_p_age').value,
+                gender: document.getElementById('sir_p_gender').value,
+                edu_occ: document.getElementById('sir_p_edu_occ').value.trim(),
+                mobile_nid: document.getElementById('sir_p_mobile_nid').value.trim(),
+                upazila: document.getElementById('sir_p_upazila').value,
+                address: document.getElementById('sir_p_address').value.trim(),
+                family_socio: document.getElementById('sir_p_family_socio').value.trim(),
+                criminal_history: document.getElementById('sir_p_criminal_history').value.trim(),
+                investigation_date: document.getElementById('sir_p_investigation_date').value,
+                submit_date: document.getElementById('sir_p_submit_date').value,
+                recommendation: document.getElementById('sir_p_recommendation').value.trim()
+            };
+            renderProbationerSIRPrintHTML(tempItem);
+            triggerPrintElement('printable-sir-probationer');
+        }
+
+        function downloadChildSIRReport(id) {
+            let list = getSirChildDB();
+            let item = list.find(i => i.id == id);
+            if(!item) return;
+
+            renderChildSIRPrintHTML(item);
+            triggerPrintElement('printable-sir-child');
+        }
+
+        function previewChildSIRFromForm() {
+            let tempItem = {
+                order_date: document.getElementById('sir_c_order_date').value,
+                memo_no: document.getElementById('sir_c_memo_no').value.trim(),
+                court_name: document.getElementById('sir_c_court_name').value,
+                case_no: document.getElementById('sir_c_case_no').value.trim(),
+                name: document.getElementById('sir_c_name').value.trim() || 'নাম উল্লেখ নেই',
+                dob: document.getElementById('sir_c_dob').value,
+                age: document.getElementById('sir_c_age').value,
+                gender: document.getElementById('sir_c_gender').value,
+                birth_reg: document.getElementById('sir_c_birth_reg').value.trim(),
+                father: document.getElementById('sir_c_father').value.trim(),
+                mother: document.getElementById('sir_c_mother').value.trim(),
+                mobile: document.getElementById('sir_c_mobile').value.trim(),
+                upazila: document.getElementById('sir_c_upazila').value,
+                address: document.getElementById('sir_c_address').value.trim(),
+                custody: document.getElementById('sir_c_custody').value,
+                education: document.getElementById('sir_c_education').value.trim(),
+                residence: document.getElementById('sir_c_residence').value.trim(),
+                family_history: document.getElementById('sir_c_family_history').value.trim(),
+                work_history: document.getElementById('sir_c_work_history').value.trim(),
+                economic_status: document.getElementById('sir_c_economic_status').value.trim(),
+                health: document.getElementById('sir_c_health').value.trim(),
+                social_history: document.getElementById('sir_c_social_history').value.trim(),
+                offense_context: document.getElementById('sir_c_offense_context').value.trim(),
+                prior_offense: document.getElementById('sir_c_prior_offense').value.trim(),
+                investigation_date: document.getElementById('sir_c_investigation_date').value,
+                submit_date: document.getElementById('sir_c_submit_date').value,
+                recommendation: document.getElementById('sir_c_recommendation').value.trim()
+            };
+            renderChildSIRPrintHTML(tempItem);
+            triggerPrintElement('printable-sir-child');
         }
 
         // --- FORM SUBMISSION & EDIT HANDLING ---
@@ -1343,7 +2429,7 @@
             });
             html += `</table>`;
             document.getElementById('printable-register-body').innerHTML = html;
-            window.print();
+            triggerPrintElement('printable-register-report');
         }
 
         async function loadUpazilaRegister() {
@@ -1733,7 +2819,7 @@
 
         async function printSokKaReport() {
             await generateSokKaReport(false);
-            window.print();
+            triggerPrintElement('printable-sok-ka');
         }
 
         async function exportSokKaCSV() {
@@ -1787,7 +2873,7 @@
                 </table>
             `;
             document.getElementById('monthly-report-body').innerHTML = bodyHTML;
-            window.print();
+            triggerPrintElement('printable-monthly-report');
         }
 
         function previewIntakePDFFromForm() {
@@ -1807,9 +2893,8 @@
                     <p class="pt-4">উপরিউক্ত প্রবেশনারের প্রগতি ও আচরণ নিয়মিত পর্যবেক্ষণ করা হচ্ছে। হাজিরা রেজিস্টার অনুযায়ী নির্ধারিত তারিখসমূহে তিনি উপস্থিত থাকছেন।</p>
                 </div>
             `;
-            window.print();
+            triggerPrintElement('printable-report');
         }
     </script>
 </body>
-</html>"""
-    
+</html>
