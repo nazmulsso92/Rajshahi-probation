@@ -93,6 +93,10 @@
         <aside class="w-64 bg-brand-900 text-white flex flex-col hidden md:flex shadow-2xl z-20">
            <div class="p-5 border-b border-brand-700/50 bg-brand-800/40">
                 <div class="flex items-center space-x-3">
+                    <span id="cloud-sync-badge" class="bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center shadow-sm" title="Firebase Firestore সংযোগ অবস্থা">
+                        <i class="fa-solid fa-cloud mr-1.5 text-slate-500"></i>
+                        <span>ক্লাউড যাচাই হচ্ছে...</span>
+                    </span>
                     <div class="w-10 h-10 rounded-lg bg-brand-500 flex items-center justify-center text-white text-xl font-bold shadow-md">
                         <i class="fa-solid fa-scale-balanced"></i>
                     </div>
@@ -1319,14 +1323,23 @@
             }
         }
 
-        async function initApp() {
-            await syncSirFromFirebase();
-            await switchTab('dashboard-district');
+        function setCloudBadge(state, message) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (state === 'online') {
+                badge.className = 'bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center shadow-sm';
+                badge.innerHTML = `<i class="fa-solid fa-cloud-check mr-1.5 text-emerald-600"></i><span>${message || 'ক্লাউড সিংক সক্রিয়'}</span>`;
+            } else if (state === 'syncing') {
+                badge.className = 'bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center shadow-sm';
+                badge.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin mr-1.5 text-amber-600"></i><span>${message || 'সিংক হচ্ছে...'}</span>`;
+            } else {
+                badge.className = 'bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center shadow-sm';
+                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5 text-rose-600"></i><span>${message || 'লোকাল মোড (ক্লাউড সীমাবদ্ধ)'}</span>`;
+            }
         }
 
         // --- FIREBASE FIRESTORE ONLINE DATABASE CONFIGURATION ---
-        // আপনার Firebase প্রজেক্টের কনফিগারেশন তথ্য নিচে বসান:
-      const firebaseConfig = {
+        const firebaseConfig = {
   apiKey: "AIzaSyAqGt0raseB7RFHr4jYnETHzCzV2d_sYX8",
   authDomain: "rajshahi-probation.firebaseapp.com",
   projectId: "rajshahi-probation",
@@ -1339,7 +1352,9 @@
         let firestoreDB = null;
         try {
             if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-                firebase.initializeApp(firebaseConfig);
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
                 firestoreDB = firebase.firestore();
             }
         } catch (e) {
@@ -1347,40 +1362,67 @@
         }
 
         let localMemoryDB = [];
+        let hasFetchedCloudOnce = false;
 
-        async function getDB() {
-            try {
-                if (firestoreDB) {
+        async function getDB(forceCloud = false) {
+            if (firestoreDB && (!hasFetchedCloudOnce || forceCloud)) {
+                setCloudBadge('syncing', 'ক্লাউড থেকে ডেটা আনা হচ্ছে...');
+                try {
                     const docSnap = await firestoreDB.collection('rajshahi_probation_system').doc('probation_records').get();
+                    hasFetchedCloudOnce = true;
                     if (docSnap.exists && Array.isArray(docSnap.data().records)) {
                         localMemoryDB = docSnap.data().records;
                         localStorage.setItem('probation_db_rajshahi', JSON.stringify(localMemoryDB));
+                        setCloudBadge('online', 'ক্লাউড সিংক সক্রিয়');
                         return localMemoryDB;
+                    } else {
+                        setCloudBadge('online', 'ক্লাউড সংযুক্ত (নতুন ডাটাবেস)');
                     }
+                } catch (err) {
+                    console.error("Firebase Fetch Error, falling back to local:", err);
+                    setCloudBadge('offline', 'ক্লাউড অ্যাক্সেস ত্রুটি — লোকাল ডেটা');
                 }
-            } catch (err) {
-                console.error("Firebase Fetch Error, falling back to local:", err);
+            } else if (localMemoryDB.length > 0 && !forceCloud) {
+                return localMemoryDB;
             }
+
             let fallback = localStorage.getItem('probation_db_rajshahi');
             let parsed = fallback ? JSON.parse(fallback) : [];
             localMemoryDB = Array.isArray(parsed) ? parsed : [];
+            if (!firestoreDB) {
+                setCloudBadge('offline', 'Firebase অনুপলব্ধ — লোকাল মোড');
+            }
             return localMemoryDB;
         }
 
         async function saveDB(data) {
-            localMemoryDB = data;
-            localStorage.setItem('probation_db_rajshahi', JSON.stringify(data));
-            
+            localMemoryDB = Array.isArray(data) ? data : [];
+            localStorage.setItem('probation_db_rajshahi', JSON.stringify(localMemoryDB));
+            setCloudBadge('syncing', 'ক্লাউডে সংরক্ষণ হচ্ছে...');
+
+            if (!firestoreDB) {
+                setCloudBadge('offline', 'শুধু ব্রাউজারে সংরক্ষিত');
+                return;
+            }
+
             try {
-                if (firestoreDB) {
-                    await firestoreDB.collection('rajshahi_probation_system').doc('probation_records').set({
-                        records: data,
-                        updatedAt: new Date().toISOString()
-                    });
-                }
+                await firestoreDB.collection('rajshahi_probation_system').doc('probation_records').set({
+                    records: localMemoryDB,
+                    updatedAt: new Date().toISOString()
+                });
+                hasFetchedCloudOnce = true;
+                setCloudBadge('online', 'ক্লাউডে সংরক্ষিত');
             } catch (err) {
                 console.error("Firebase Save Error:", err);
+                setCloudBadge('offline', 'ক্লাউড সেভ ব্যর্থ — ব্রাউজারে আছে');
+                alert('ক্লাউড ডাটাবেসে সংরক্ষণ করা যায়নি (' + (err.code || err.message) + ')। ডেটা এই ব্রাউজারে সাময়িকভাবে সংরক্ষিত হয়েছে। Firestore Rules বা নেটওয়ার্ক যাচাই করুন।');
             }
+        }
+
+        async function initApp() {
+            await getDB(true);
+            await syncSirFromFirebase();
+            await switchTab('dashboard-district');
         }
 
         function toggleMobileSidebar() {
@@ -1453,8 +1495,10 @@
                 if (childSnap.exists && Array.isArray(childSnap.data().records)) {
                     localStorage.setItem('sir_child_db_rajshahi', JSON.stringify(childSnap.data().records));
                 }
+                setCloudBadge('online', 'ক্লাউড সিংক সক্রিয়');
             } catch (e) {
                 console.error("Firebase SIR Sync Error:", e);
+                setCloudBadge('offline', 'SIR সিংক ত্রুটি — লোকাল ডেটা');
             }
         }
 
