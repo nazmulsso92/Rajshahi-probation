@@ -81,6 +81,9 @@
             }
         }
     </style>
+    <!-- Firebase SDK (Compat v10 for straightforward integration) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-gray-100 font-sans text-gray-900 antialiased selection:bg-brand-500 selection:text-white" onload="initApp()">
 
@@ -1317,27 +1320,51 @@
         }
 
         async function initApp() {
+            await syncSirFromFirebase();
             await switchTab('dashboard-district');
         }
 
-        // --- GOOGLE SHEETS ONLINE DATABASE ---
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby6rt-h5D-ZUynIonQGThTATmK2BsNLu2udDKHkKDB4cdnj0NGN8E2U9HH7F7p5b_zY/exec";
+        // --- FIREBASE FIRESTORE ONLINE DATABASE CONFIGURATION ---
+        // আপনার Firebase প্রজেক্টের কনফিগারেশন তথ্য নিচে বসান:
+      const firebaseConfig = {
+  apiKey: "AIzaSyAqGt0raseB7RFHr4jYnETHzCzV2d_sYX8",
+  authDomain: "rajshahi-probation.firebaseapp.com",
+  projectId: "rajshahi-probation",
+  storageBucket: "rajshahi-probation.firebasestorage.app",
+  messagingSenderId: "415116615945",
+  appId: "1:415116615945:web:94c2766d7d3931f3e3f3d8",
+  measurementId: "G-2C8FWKSLPM"
+};
+
+        let firestoreDB = null;
+        try {
+            if (typeof firebase !== 'undefined' && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+                firebase.initializeApp(firebaseConfig);
+                firestoreDB = firebase.firestore();
+            }
+        } catch (e) {
+            console.error("Firebase Init Error:", e);
+        }
 
         let localMemoryDB = [];
 
         async function getDB() {
             try {
-                let response = await fetch(WEB_APP_URL + "?action=getData");
-                let textData = await response.text();
-                localMemoryDB = textData ? JSON.parse(textData) : [];
-                if(!Array.isArray(localMemoryDB)) localMemoryDB = [];
-                return localMemoryDB;
+                if (firestoreDB) {
+                    const docSnap = await firestoreDB.collection('rajshahi_probation_system').doc('probation_records').get();
+                    if (docSnap.exists && Array.isArray(docSnap.data().records)) {
+                        localMemoryDB = docSnap.data().records;
+                        localStorage.setItem('probation_db_rajshahi', JSON.stringify(localMemoryDB));
+                        return localMemoryDB;
+                    }
+                }
             } catch (err) {
-                console.error("Online DB Fetch Error, falling back to local:", err);
-                let fallback = localStorage.getItem('probation_db_rajshahi');
-                let parsed = fallback ? JSON.parse(fallback) : [];
-                return Array.isArray(parsed) ? parsed : [];
+                console.error("Firebase Fetch Error, falling back to local:", err);
             }
+            let fallback = localStorage.getItem('probation_db_rajshahi');
+            let parsed = fallback ? JSON.parse(fallback) : [];
+            localMemoryDB = Array.isArray(parsed) ? parsed : [];
+            return localMemoryDB;
         }
 
         async function saveDB(data) {
@@ -1345,16 +1372,14 @@
             localStorage.setItem('probation_db_rajshahi', JSON.stringify(data));
             
             try {
-                await fetch(WEB_APP_URL, {
-                    method: "POST",
-                    mode: "no-cors", 
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(data)
-                });
+                if (firestoreDB) {
+                    await firestoreDB.collection('rajshahi_probation_system').doc('probation_records').set({
+                        records: data,
+                        updatedAt: new Date().toISOString()
+                    });
+                }
             } catch (err) {
-                console.error("Online DB Save Error:", err);
+                console.error("Firebase Save Error:", err);
             }
         }
 
@@ -1416,7 +1441,23 @@
             if(tabId === 'sir-reg-child') loadSirChildRegister();
         }
 
-        // --- সামাজিক অনুসন্ধান প্রতিবেদন (প্রবেশনার ও শিশু) STORAGE & LOGIC ---
+        // --- সামাজিক অনুসন্ধান প্রতিবেদন (প্রবেশনার ও শিশু) STORAGE & LOGIC (Firebase Synced) ---
+        async function syncSirFromFirebase() {
+            if (!firestoreDB) return;
+            try {
+                const probSnap = await firestoreDB.collection('rajshahi_probation_system').doc('sir_probationer_records').get();
+                if (probSnap.exists && Array.isArray(probSnap.data().records)) {
+                    localStorage.setItem('sir_probationer_db_rajshahi', JSON.stringify(probSnap.data().records));
+                }
+                const childSnap = await firestoreDB.collection('rajshahi_probation_system').doc('sir_child_records').get();
+                if (childSnap.exists && Array.isArray(childSnap.data().records)) {
+                    localStorage.setItem('sir_child_db_rajshahi', JSON.stringify(childSnap.data().records));
+                }
+            } catch (e) {
+                console.error("Firebase SIR Sync Error:", e);
+            }
+        }
+
         function getSirProbationerDB() {
             try {
                 let raw = localStorage.getItem('sir_probationer_db_rajshahi');
@@ -1429,6 +1470,12 @@
 
         function saveSirProbationerDB(data) {
             localStorage.setItem('sir_probationer_db_rajshahi', JSON.stringify(data));
+            if (firestoreDB) {
+                firestoreDB.collection('rajshahi_probation_system').doc('sir_probationer_records').set({
+                    records: data,
+                    updatedAt: new Date().toISOString()
+                }).catch(err => console.error("Firebase SIR Probationer Save Error:", err));
+            }
         }
 
         function getSirChildDB() {
@@ -1443,6 +1490,12 @@
 
         function saveSirChildDB(data) {
             localStorage.setItem('sir_child_db_rajshahi', JSON.stringify(data));
+            if (firestoreDB) {
+                firestoreDB.collection('rajshahi_probation_system').doc('sir_child_records').set({
+                    records: data,
+                    updatedAt: new Date().toISOString()
+                }).catch(err => console.error("Firebase SIR Child Save Error:", err));
+            }
         }
 
         document.getElementById('sir-probationer-form').addEventListener('submit', function(e) {
